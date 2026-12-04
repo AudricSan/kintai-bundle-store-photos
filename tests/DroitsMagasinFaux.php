@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Kintai\Bundles\StorePhotos\Tests;
 
+use Illuminate\Support\Facades\DB;
+use Kintai\Contract\Droits\DetenteursMagasin;
 use Kintai\Contract\Droits\DroitsMagasin;
 
 /**
- * Double du service de droits du noyau (révision 6) pour les tests, avec la même sémantique : un octroi sans magasin est
+ * Double du service de droits du noyau (révisions 6 et 7) pour les tests, avec la même sémantique : un octroi sans magasin est
  * un rôle global (`magasinsPour` renvoie null), sinon il est limité à son magasin ; sans `$storeId`, `peut` ne regarde
- * que le rôle global.
+ * que le rôle global. `detenteurs` (révision 7) renvoie les comptes actifs de la table `users` qui ont la clé sur le magasin
+ * (rôle de ce magasin ou global), triés, sans doublon.
  */
-final class DroitsMagasinFaux implements DroitsMagasin
+final class DroitsMagasinFaux implements DetenteursMagasin, DroitsMagasin
 {
     /** @var list<array{utilisateur: int, cle: string, magasin: int|null}> */
     private array $octrois = [];
@@ -59,6 +62,22 @@ final class DroitsMagasinFaux implements DroitsMagasin
 
         sort($magasins);
 
-        return array_values($magasins);
+        return $magasins;
+    }
+
+    public function detenteurs(string $cle, int $storeId): array
+    {
+        $actifs = DB::table('users')->where('actif', true)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $ids = [];
+
+        foreach ($this->octrois as $octroi) {
+            if ($octroi['cle'] === $cle && ($octroi['magasin'] === null || $octroi['magasin'] === $storeId) && in_array($octroi['utilisateur'], $actifs, true)) {
+                $ids[$octroi['utilisateur']] = $octroi['utilisateur'];
+            }
+        }
+
+        sort($ids);
+
+        return $ids;
     }
 }

@@ -46,12 +46,13 @@ final class RappelsTest extends TestCase
         $this->assertSame([], $this->notifications->envois);
     }
 
-    public function test_apres_l_echeance_seuls_les_gerants_du_magasin_sont_prevenus(): void
+    public function test_apres_l_echeance_seuls_les_gerants_membres_du_magasin_sont_prevenus(): void
     {
         $this->assertSame(2, Rappels::verifier($this->instant('2027-03-09 11:00:00')));
 
         $envois = collect($this->notifications->envois)->keyBy(fn (array $e): string => (string) $e['params']['magasin']);
-        $this->assertSame([10], $envois['Magasin 1']['destinataires'], 'ni le rôle global, ni un lecteur, ni un compte inactif');
+        // 12 : propriétaire (rôle global) membre actif du magasin 1, donc destinataire (écart assumé) ; ni lecteur ni compte inactif.
+        $this->assertSame([10, 12], $envois['Magasin 1']['destinataires']);
         $this->assertSame([11], $envois['Magasin 2']['destinataires']);
         $this->assertSame('store-photos:rappel', $envois['Magasin 1']['type']);
         $this->assertSame('store_photos.notif_rappel', $envois['Magasin 1']['titre']);

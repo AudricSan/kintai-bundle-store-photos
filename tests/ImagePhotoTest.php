@@ -9,11 +9,13 @@ use Kintai\Bundles\StorePhotos\ImagePhoto;
 
 final class ImagePhotoTest extends TestCase
 {
+    /** @return array{grande: string, miniature: string, extension: string, mime: string, largeur: int, hauteur: int} */
     private function traiter(string $octets): array
     {
         return (new ImagePhoto)->traiter($octets);
     }
 
+    /** @param  array<string, mixed>  $params */
     private function refuse(string $octets, string $cle, array $params = []): void
     {
         try {

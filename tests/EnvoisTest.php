@@ -218,6 +218,7 @@ final class EnvoisTest extends TestCase
         // Le disque est remplacé par un double qui échoue à la suppression.
         $double = new class
         {
+            /** @param  list<mixed>  $args */
             public function __call(string $nom, array $args): mixed
             {
                 throw new \RuntimeException('disque en panne');
