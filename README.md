@@ -73,3 +73,11 @@ Rien n'est publié sur le disque `public`.
 
 `tests/bootstrap.php` lit `KINTAI_APP_PATH` (par défaut `../Kintai-app`). Les tests utilisent un mini-conteneur Illuminate, SQLite en
 mémoire et un disque temporaire ; l'intégration (activation par organisation, envoi HTTP réel) est vérifiée dans l'application.
+
+## Analyse statique
+
+PHPStan niveau 6, sans baseline (config `phpstan.neon`, extension larastan de l'application hôte). Depuis la racine du bundle :
+
+```
+KINTAI_APP_PATH=D:/audri/Xamp/htdocs/kintai-app ../kintai-app/vendor/bin/phpstan analyse -c phpstan.neon --no-progress --memory-limit=1G
+```
