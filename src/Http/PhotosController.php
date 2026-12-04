@@ -13,10 +13,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Kintai\Bundles\StorePhotos\Acces;
-use Kintai\Bundles\StorePhotos\Droits;
 use Kintai\Bundles\StorePhotos\Envois;
 use Kintai\Bundles\StorePhotos\ImagePhoto;
 use Kintai\Bundles\StorePhotos\Suivi;
+use Kintai\Contract\Droits\DroitsMagasin;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -26,7 +26,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class PhotosController
 {
-    public function __construct(private readonly Factory $vues) {}
+    public function __construct(private readonly Factory $vues, private readonly DroitsMagasin $droits) {}
 
     public function index(Request $request): Response
     {
@@ -54,7 +54,7 @@ final class PhotosController
             'magasins' => $lisibles,
             'suivi' => $suivi,
             'jours' => Envois::parJour($filtreMagasin === null ? array_keys($lisibles) : [$filtreMagasin], $jour),
-            'peut_envoyer' => array_filter($lisibles, fn (array $m): bool => Droits::peut($utilisateur, 'store_photos.create', $m['id'])),
+            'peut_envoyer' => array_filter($lisibles, fn (array $m): bool => $this->droits->peut($utilisateur, 'store_photos.create', $m['id'])),
             'filtre_magasin' => $filtreMagasin,
             'filtre_jour' => $jour,
         ]);
@@ -96,7 +96,7 @@ final class PhotosController
             'magasin' => $magasin,
             'jour' => substr((string) $envoi->date_locale, 0, 10),
             'envoi' => collect($jours[0]['envois'] ?? [])->firstWhere('id', (int) $envoi->id),
-            'peut_supprimer' => Droits::peut($utilisateur, 'store_photos.delete', $magasin['id']),
+            'peut_supprimer' => $this->droits->peut($utilisateur, 'store_photos.delete', $magasin['id']),
         ]);
     }
 

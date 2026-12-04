@@ -2,7 +2,7 @@
 
 Bundle officiel **photos de magasin** de Kintai (slug `store-photos`) : les employés habilités envoient des photos de l'espace de
 vente de leur magasin, regroupées **par jour et par magasin** ; une page de suivi montre les semaines reçues et manquantes ; un
-cron rappelle aux gérants qu'une semaine n'a pas de photo. Contrat `kintai` 1, révision 4.
+cron rappelle aux gérants qu'une semaine n'a pas de photo. Contrat `kintai` 1, révision 6.
 
 ## Fonctionnement
 
@@ -47,8 +47,9 @@ Rien n'est publié sur le disque `public`.
    `Storage::disk('local')` (nom du disque **écrit en dur**) et son propre ré-encodage (`ImagePhoto`), avec les mêmes règles.
 2. **`fonctionsMagasin()` est déclarée sans effet visible** : aucun écran du noyau n'affiche les fonctions de magasin, et
    `FonctionMagasin` n'a ni lien ni état par magasin. L'accès passe par l'entrée de menu du bundle et les droits par magasin.
-3. **Droits par magasin lus en base** (`role_assignments`, `role_permissions`) : couplage au schéma des rôles (même dette que les
-   autres bundles).
+3. **Détenteurs d'une clé lus en base** (`role_assignments`, `role_permissions`, classe `Destinataires`) : le contrat n'expose pas
+   la liste des gérants d'un magasin, d'où un couplage au schéma des rôles pour les seuls rappels. Les droits d'un utilisateur
+   passent par `DroitsMagasin` du contrat (révision 6).
 4. **L'en-tête `Content-Security-Policy` des images est écrasé** par le middleware CSP global du noyau (constaté en activation) :
    la CSP de page s'applique ; `nosniff` et le type fixe restent la défense.
 

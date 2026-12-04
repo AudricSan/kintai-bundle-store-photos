@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kintai\Bundles\StorePhotos;
 
 use Illuminate\Support\Facades\DB;
+use Kintai\Contract\Droits\DroitsMagasin;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,9 +25,12 @@ final class Acces
     {
         $requete = DB::table('stores')->whereNull('deleted_at')->orderBy('nom')->orderBy('id');
 
-        if (! Droits::global($utilisateurId, 'store_photos.view') && ! Droits::global($utilisateurId, 'store_photos.create')) {
-            $ids = array_merge(Droits::magasins($utilisateurId, 'store_photos.view'), Droits::magasins($utilisateurId, 'store_photos.create'));
-            $requete->whereIn('id', $ids);
+        $lecture = self::droits()->magasinsPour($utilisateurId, 'store_photos.view');
+        $envoi = self::droits()->magasinsPour($utilisateurId, 'store_photos.create');
+
+        // Périmètre nul = rôle global : tous les magasins ; sinon l'union des magasins de lecture et d'envoi.
+        if ($lecture !== null && $envoi !== null) {
+            $requete->whereIn('id', array_merge($lecture, $envoi));
         }
 
         $magasins = [];
@@ -50,10 +54,16 @@ final class Acces
     {
         $magasin = self::magasinsLisibles($utilisateurId)[$magasinId] ?? throw new NotFoundHttpException(__('store_photos.error_not_found'));
 
-        if ($droit !== 'view' && ! Droits::peut($utilisateurId, 'store_photos.'.$droit, $magasinId)) {
+        if ($droit !== 'view' && ! self::droits()->peut($utilisateurId, 'store_photos.'.$droit, $magasinId)) {
             throw new AccessDeniedHttpException(__('store_photos.error_forbidden'));
         }
 
         return $magasin;
+    }
+
+    /** Droits par magasin calculés par le noyau (contrat, révision 6). */
+    private static function droits(): DroitsMagasin
+    {
+        return app(DroitsMagasin::class);
     }
 }

@@ -69,7 +69,7 @@ final class Rappels
             return 0;
         }
 
-        $destinataires = Droits::gerants('store_photos.create', $magasinId);
+        $destinataires = Destinataires::gerants('store_photos.create', $magasinId);
 
         if ($destinataires === []) {
             return 0;
