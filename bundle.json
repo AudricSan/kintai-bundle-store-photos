@@ -1,0 +1,14 @@
+{
+    "slug": "store-photos",
+    "nom": "Photos de magasin",
+    "version": "0.1.0",
+    "noyau_min": "0.0.1",
+    "auteur": "Kintai",
+    "confiance": "officiel",
+    "classe": "Kintai\\Bundles\\StorePhotos\\StorePhotosBundle",
+    "autoload": {
+        "Kintai\\Bundles\\StorePhotos\\": "src/"
+    },
+    "contrat": 1,
+    "contrat_revision": 4
+}
