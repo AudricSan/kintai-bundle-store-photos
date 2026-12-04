@@ -11,6 +11,7 @@ use Illuminate\Database\DatabaseTransactionsManager;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemManager;
+use Illuminate\Foundation\Application;
 use Illuminate\Log\Logger as IlluminateLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Facade;
@@ -24,7 +25,6 @@ use Kintai\Contract\Notifications\Notificateur;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger as MonologLogger;
 use PHPUnit\Framework\TestCase as BaseTestCase;
-use ReflectionProperty;
 
 /**
  * Mini-conteneur Illuminate : traducteur (langues du bundle), base SQLite en mémoire avec les migrations du bundle, un
@@ -51,7 +51,7 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        $conteneur = new Container;
+        $conteneur = new Application;
         Container::setInstance($conteneur);
 
         $chargeur = new FileLoader(new Filesystem, dirname(__DIR__).'/lang');
@@ -74,8 +74,7 @@ abstract class TestCase extends BaseTestCase
         $conteneur->instance('filesystem', new FilesystemManager($conteneur));
 
         Facade::clearResolvedInstances();
-        // `setFacadeApplication` exige le contrat `Application` du framework complet ; un simple conteneur suffit aux façades.
-        (new ReflectionProperty(Facade::class, 'app'))->setValue(null, $conteneur);
+        Facade::setFacadeApplication($conteneur);
 
         $this->journal = new TestHandler;
         $conteneur->instance('log', new IlluminateLogger(new MonologLogger('test', [$this->journal])));
